@@ -14,7 +14,7 @@
 
 ### Bước 1: Clone repo & kéo image sẵn từ Docker Hub (không cần build lại)
 ```bash
-git clone https://github.com/laptruong525/TH_BigData.git
+git clone https://github.com/LapTruong525/TH_BigData.git
 cd TH_BigData
 docker compose up -d
 ```
