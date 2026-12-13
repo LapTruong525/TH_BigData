@@ -3,13 +3,15 @@ set -euo pipefail
 
 # Script chạy toàn bộ bài thi TH02 (Linux / macOS / Git Bash)
 # Sử dụng:
-#   bash run_exam.sh                           # dùng /data/shop_transactions.csv
-#   bash run_exam.sh /data/ten_file_moi.csv    # nếu đề thi đổi tên file CSV
+#   bash run_exam.sh                                                  # mặc định: shop_transactions.csv + bailam_2001230436.py
+#   bash run_exam.sh /data/de_thi.csv                                 # đổi file CSV
+#   bash run_exam.sh /data/de_thi.csv template_classification.py      # đổi cả file CSV và script
 
 DATA_FILE="${1:-/data/shop_transactions.csv}"
+SCRIPT_NAME="${2:-bailam_2001230436.py}"
 SUBMIT_DIR="2001230436_TruongDangGiaLap"
 
-echo "=== [1/5] Khởi động Spark cluster (1 Master + 1 Worker) ==="
+echo "=== [1/5] Khởi động Spark cluster ==="
 docker compose up -d
 sleep 3
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
@@ -19,25 +21,25 @@ echo "=== [2/5] Kiểm tra file dữ liệu trong container spark-worker-1 (Ch�
 docker exec spark-worker-1 ls -lh /data
 
 echo ""
-echo "=== [3/5] Chạy lần 1: Chế độ local[*] ==="
+echo "=== [3/5] Chạy lần 1: Chế độ local[*] ($SCRIPT_NAME) ==="
 docker exec spark-master /opt/spark/bin/spark-submit \
   --master "local[*]" \
-  /opt/spark-apps/bailam_2001230436.py \
+  "/opt/spark-apps/$SCRIPT_NAME" \
   --data "$DATA_FILE" \
   --reset
 
 echo ""
-echo "=== [4/5] Chạy lần 2: Chế độ cluster (spark://spark-master:7077) ==="
+echo "=== [4/5] Chạy lần 2: Chế độ cluster spark://spark-master:7077 ($SCRIPT_NAME) ==="
 docker exec spark-master /opt/spark/bin/spark-submit \
   --master "spark://spark-master:7077" \
-  /opt/spark-apps/bailam_2001230436.py \
+  "/opt/spark-apps/$SCRIPT_NAME" \
   --data "$DATA_FILE" \
   --finalize
 
 echo ""
 echo "=== [5/5] Gom file vào thư mục nộp bài: $SUBMIT_DIR ==="
 mkdir -p "$SUBMIT_DIR"
-cp app/bailam_2001230436.py "$SUBMIT_DIR/"
+cp "app/$SCRIPT_NAME" "$SUBMIT_DIR/bailam_2001230436.py"
 cp app/ket_qua.txt "$SUBMIT_DIR/"
 
 echo ""

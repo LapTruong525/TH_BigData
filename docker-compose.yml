@@ -1,8 +1,9 @@
-# Spark standalone cluster: 1 Master + 1 Worker
-# Image đã build sẵn (apache/spark:3.5.1 + numpy) trên Docker Hub:
+# Spark standalone cluster: 1 Master + 1 Worker (mặc định)
+# Image đã build sẵn (apache/spark:3.5.1 + numpy) công khai trên Docker Hub (không cần đăng nhập):
 #   laptruong525/bigdata-exam-spark:3.5.1
-# Start:  docker compose up -d
-# Stop:   docker compose down
+# Start 1 Worker:   docker compose up -d
+# Start 2 Workers:  docker compose --profile 2workers up -d
+# Stop:             docker compose --profile 2workers down
 services:
   spark-master:
     # build: .   # Bỏ comment nếu muốn tự build lại từ Dockerfile
@@ -28,7 +29,22 @@ services:
     depends_on:
       - spark-master
     ports:
-      - "8081:8081"   # Spark Worker Web UI
+      - "8081:8081"   # Spark Worker 1 Web UI
+    volumes:
+      - ./data:/data
+      - ./app:/opt/spark-apps
+
+  spark-worker-2:
+    profiles: ["2workers"]
+    image: laptruong525/bigdata-exam-spark:3.5.1
+    container_name: spark-worker-2
+    hostname: spark-worker-2
+    user: root
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+    depends_on:
+      - spark-master
+    ports:
+      - "8082:8081"   # Spark Worker 2 Web UI
     volumes:
       - ./data:/data
       - ./app:/opt/spark-apps
