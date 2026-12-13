@@ -1,0 +1,12 @@
+Các lệnh cơ bản
+
+docker compose up -d --build        # khoi dong cluster
+docker ps                           # xem container dang chay
+docker exec -it spark-master bash   # vao container Master
+docker compose down                 # tat cluster
+
+
+Spark Master Web UI: http://localhost:8080
+
+Chạy chương trình (bên trong container spark-master):
+  /opt/spark/bin/spark-submit --master <MASTER> /opt/spark-apps/<ten_file>.py

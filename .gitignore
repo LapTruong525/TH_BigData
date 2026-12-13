@@ -1,0 +1,22 @@
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+__MACOSX/
+*.swp
+*.swo
+.vscode/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Logs & temp
+*.log
+derby.log
+metastore_db/
+spark-warehouse/
+
+# Thư mục nộp bài sinh ra khi chạy thực tế
+2001230436_TruongDangGiaLap/
+app/ket_qua.txt
